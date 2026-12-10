@@ -34,7 +34,7 @@ function nykyinen_kayttaja() {
         return null;
     }
     $stmt = $pdo->prepare(
-        "SELECT u.User_ID, u.User_etunimi, u.User_sukunimi, u.User_tiering, t.Tier_nimi
+        "SELECT u.User_ID, u.User_nimimerkki, u.User_etunimi, u.User_sukunimi, u.User_tiering, t.Tier_nimi
          FROM User u JOIN User_Tier t ON t.Tier_ID = u.User_tiering
          WHERE u.User_ID = ?"
     );

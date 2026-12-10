@@ -14,11 +14,14 @@ $virheviesti = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $etunimi = trim($_POST["firstname"] ?? "");
     $sukunimi = trim($_POST["lastname"] ?? "");
+    $nimimerkki = trim($_POST["nimimerkki"] ?? "");
     $sahkoposti = trim($_POST["sahkoposti"] ?? "");
     $salasana = is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
 
     if ($etunimi === "" || $sukunimi === "" || preg_match_all('/./su', $etunimi) > 100 || preg_match_all('/./su', $sukunimi) > 100) {
         $virheviesti = "Virhe: Täytä etu- ja sukunimi (enintään 100 merkkiä).";
+    } elseif (!preg_match('/^[\p{L}\p{N}_.-]{3,30}$/u', $nimimerkki)) {
+        $virheviesti = "Virhe: Käyttäjänimessä pitää olla 3–30 merkkiä (kirjaimia, numeroita, _ . -).";
     } elseif (!filter_var($sahkoposti, FILTER_VALIDATE_EMAIL) || strlen($sahkoposti) > 100) {
         $virheviesti = "Virhe: Virheellinen sähköpostiosoite.";
     } elseif (strlen($salasana) < 8) {
@@ -31,13 +34,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $check_email = $pdo->prepare("SELECT User_email FROM User WHERE User_email = ?");
         $check_email->execute([$sahkoposti]);
 
-        if ($check_email->fetch()) {
+        $check_nimi = $pdo->prepare("SELECT 1 FROM User WHERE User_nimimerkki = ?");
+        $check_nimi->execute([$nimimerkki]);
+
+        if ($check_nimi->fetch()) {
+            $virheviesti = "Virhe: Käyttäjänimi on jo käytössä!";
+        } elseif ($check_email->fetch()) {
             $virheviesti = "Virhe: Sähköpostiosoite on jo rekisteröity!";
         } else {
             // Uusi käyttäjä saa aina perusroolin (User)
-            $rektiedot = $pdo->prepare("INSERT INTO User (User_etunimi, User_sukunimi, User_email, User_salasanahash, User_luotu, User_tiering) VALUES (?, ?, ?, ?, NOW(), ?)");
+            $rektiedot = $pdo->prepare("INSERT INTO User (User_etunimi, User_sukunimi, User_nimimerkki, User_email, User_salasanahash, User_luotu, User_tiering) VALUES (?, ?, ?, ?, ?, NOW(), ?)");
 
-            if ($rektiedot->execute([$etunimi, $sukunimi, $sahkoposti, $salasana_hash, tier_id("User", 1)])) {
+            if ($rektiedot->execute([$etunimi, $sukunimi, $nimimerkki, $sahkoposti, $salasana_hash, tier_id("User", 1)])) {
                 header("Location: kirjautuminen.php?viesti=rekisterointi_ok");
                 exit();
             } else {
@@ -80,6 +88,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <input type="text" id="lastname" name="lastname" required>
                 </div>
                 
+                <div class="kentta-ryhma">
+                    <label for="nimimerkki">Käyttäjänimi (näkyy kuvien julkaisijana):</label>
+                    <input type="text" id="nimimerkki" name="nimimerkki" minlength="3" maxlength="30" required>
+                </div>
+
                 <div class="kentta-ryhma">
                     <label for="sahkoposti">Sähköposti:</label>
                     <input type="email" id="sahkoposti" name="sahkoposti" required>

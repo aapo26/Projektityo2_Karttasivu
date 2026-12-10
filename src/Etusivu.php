@@ -159,6 +159,20 @@ if ($kayttaja) {
         .kortti img { width: 100%; height: 160px; object-fit: cover; }
         .kortti-sisalto { padding: 15px; flex-grow: 1; }
         .kortti-ala { padding: 0 15px 15px; }
+        .tiedot { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; color: #333; }
+        .tiedot li { margin-bottom: 4px; }
+
+        /* Kuvahaku kartan alareunassa */
+        .kuvahaku { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; width: min(90%, 420px); }
+        .kuvahaku input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        .kuvahaku-tulokset { list-style: none; margin: 0 0 6px; padding: 0; background: white; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); max-height: 260px; overflow-y: auto; position: absolute; bottom: 100%; left: 0; right: 0; display: none; }
+        .kuvahaku-tulokset li { padding: 8px 12px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #eee; }
+        .kuvahaku-tulokset li:last-child { border-bottom: none; }
+        .kuvahaku-tulokset li:hover, .kuvahaku-tulokset li.valittu { background: #e8f1fc; }
+        .kuvahaku-tulokset li small { display: block; color: #666; }
+        .kuvahaku-tulokset li.ei-tuloksia { cursor: default; color: #666; }
+        .kuvahaku-tulokset li.ei-tuloksia:hover { background: white; }
+        @media (max-width: 900px) { .kuvahaku { bottom: 60px; } }
         .popup-img { width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; margin-bottom: 10px; }
     </style>
 </head>
@@ -204,6 +218,12 @@ if ($kayttaja) {
         </div>
         <div id="hakutulos"></div>
         <div class="koordinaatit" id="koordinaatit">Liikuta hiirtä kartalla nähdäksesi koordinaatit</div>
+
+        <!-- Kuvahaku (erillinen kaupunki- ja koordinaattihausta) -->
+        <div class="kuvahaku">
+            <ul class="kuvahaku-tulokset" id="kuvahaku-tulokset"></ul>
+            <input type="search" id="kuvahaku" placeholder="Hae kuvia (otsikko, kuvaus tai julkaisija)..." autocomplete="off">
+        </div>
     </div>
 
     <!-- OMAT LÄHETETYT KUVAT -->
@@ -285,7 +305,12 @@ if ($kayttaja) {
     <div class="modal-laatikko" onclick="event.stopPropagation()">
         <img id="katso-kuva" class="popup-img" src="" alt="Kuva">
         <h3 id="katso-otsikko" style="margin: 0 0 8px;"></h3>
-        <p id="katso-kuvaus" style="margin: 0 0 16px; color: #444;"></p>
+        <p id="katso-kuvaus" style="margin: 0 0 12px; color: #444;"></p>
+        <ul class="tiedot">
+            <li><b>Sijainti:</b> <span id="katso-sijainti"></span></li>
+            <li><b>Julkaisija:</b> <span id="katso-julkaisija"></span></li>
+            <li><b>Julkaistu:</b> <span id="katso-aika"></span></li>
+        </ul>
         <div class="napit">
             <button type="button" class="btn btn-secondary" onclick="suljeModalit()">Sulje</button>
         </div>
@@ -370,6 +395,8 @@ if ($kayttaja) {
                         id: Number(r.id),
                         otsikko: r.otsikko,
                         kuvaus: r.kuvaus || "",
+                        julkaisija: r.julkaisija || "Tuntematon",
+                        aika: r.aika || "",
                         bounds: L.latLngBounds(
                             [Number(r.s), Number(r.w)],
                             [Number(r.n), Number(r.e)]
@@ -456,6 +483,11 @@ if ($kayttaja) {
         document.getElementById("katso-kuva").src = "kuva.php?id=" + k.id;
         document.getElementById("katso-otsikko").textContent = k.otsikko;
         document.getElementById("katso-kuvaus").textContent = k.kuvaus;
+        var keskipiste = k.bounds.getCenter();
+        document.getElementById("katso-sijainti").textContent =
+            keskipiste.lat.toFixed(5) + ", " + keskipiste.lng.toFixed(5);
+        document.getElementById("katso-julkaisija").textContent = k.julkaisija;
+        document.getElementById("katso-aika").textContent = k.aika || "-";
         document.getElementById("katsoModal").classList.add("auki");
     }
 
@@ -709,6 +741,103 @@ if ($kayttaja) {
 
     document.getElementById("kaupunkiHaku").addEventListener("keydown", function (e) {
         if (e.key === "Enter") haeKaupunki();
+    });
+
+    // ==================================
+    // KUVAHAKU (otsikko, kuvaus, julkaisija)
+    // ==================================
+
+    var kuvahakuKentta = document.getElementById("kuvahaku");
+    var kuvahakuLista = document.getElementById("kuvahaku-tulokset");
+    var kuvahakuValittu = -1;
+    var kuvahakuTulokset = [];
+
+    function normalisoi(teksti) {
+        return String(teksti || "").toLocaleLowerCase("fi");
+    }
+
+    function suljeKuvahaku() {
+        kuvahakuLista.style.display = "none";
+        kuvahakuValittu = -1;
+    }
+
+    function paivitaKuvahaku() {
+        var sanat = normalisoi(kuvahakuKentta.value).split(/\s+/).filter(Boolean);
+        kuvahakuLista.innerHTML = "";
+        kuvahakuValittu = -1;
+
+        if (sanat.length === 0) {
+            kuvahakuTulokset = [];
+            suljeKuvahaku();
+            return;
+        }
+
+        // Kaikkien hakusanojen pitää löytyä otsikosta, kuvauksesta tai julkaisijasta
+        kuvahakuTulokset = kuvat.filter(function (k) {
+            var kohde = normalisoi(k.otsikko + " " + k.kuvaus + " " + k.julkaisija);
+            return sanat.every(function (sana) { return kohde.indexOf(sana) !== -1; });
+        }).slice(0, 8);
+
+        if (kuvahakuTulokset.length === 0) {
+            var tyhja = document.createElement("li");
+            tyhja.className = "ei-tuloksia";
+            tyhja.textContent = "Ei hakutuloksia.";
+            kuvahakuLista.appendChild(tyhja);
+        } else {
+            kuvahakuTulokset.forEach(function (k) {
+                var rivi = document.createElement("li");
+                var otsikko = document.createElement("span");
+                otsikko.textContent = k.otsikko;
+                var lisatieto = document.createElement("small");
+                lisatieto.textContent = k.julkaisija + (k.aika ? " · " + k.aika : "");
+                rivi.appendChild(otsikko);
+                rivi.appendChild(lisatieto);
+                rivi.addEventListener("mousedown", function (e) {
+                    e.preventDefault(); // pitää kentän aktiivisena, kunnes valinta on tehty
+                    valitseKuvahaku(k);
+                });
+                kuvahakuLista.appendChild(rivi);
+            });
+        }
+        kuvahakuLista.style.display = "block";
+    }
+
+    function valitseKuvahaku(k) {
+        suljeKuvahaku();
+        naytaKartalla(k.id);
+    }
+
+    function korostaKuvahaku() {
+        Array.prototype.forEach.call(kuvahakuLista.children, function (li, i) {
+            li.classList.toggle("valittu", i === kuvahakuValittu);
+        });
+    }
+
+    kuvahakuKentta.addEventListener("input", paivitaKuvahaku);
+    kuvahakuKentta.addEventListener("focus", function () {
+        if (kuvahakuKentta.value.trim() !== "") paivitaKuvahaku();
+    });
+    kuvahakuKentta.addEventListener("blur", suljeKuvahaku);
+    kuvahakuKentta.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" && kuvahakuTulokset.length) {
+            e.preventDefault();
+            kuvahakuValittu = (kuvahakuValittu + 1) % kuvahakuTulokset.length;
+            korostaKuvahaku();
+        } else if (e.key === "ArrowUp" && kuvahakuTulokset.length) {
+            e.preventDefault();
+            kuvahakuValittu = (kuvahakuValittu - 1 + kuvahakuTulokset.length) % kuvahakuTulokset.length;
+            korostaKuvahaku();
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            var valittu = kuvahakuTulokset[kuvahakuValittu >= 0 ? kuvahakuValittu : 0];
+            if (valittu) {
+                valitseKuvahaku(valittu);
+                kuvahakuKentta.blur();
+            }
+        } else if (e.key === "Escape") {
+            suljeKuvahaku();
+            kuvahakuKentta.blur();
+        }
     });
 
     lataaKuvat();

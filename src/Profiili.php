@@ -37,8 +37,14 @@ $profiiliKayttaja = vaadi_kirjautuminen();
         </div>
 
         <div class="col-md-12">
-            <a href="Etusivu.php" class="btn btn-info">
+            <a href="OmatKuvat.php" class="btn btn-info">
                 Kuvakartta ja omat kuvat
+            </a>
+        </div>
+
+        <div class="col-md-12">
+            <a href="vaihda_kayttajanimi.php" class="btn btn-primary">
+                Vaihda käyttäjänimi
             </a>
         </div>
 
