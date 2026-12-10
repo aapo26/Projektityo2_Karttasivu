@@ -3,7 +3,7 @@
 $host = "db";
 $dbname = "Kuvatesti";
 $username = "root";
-$password = "root";
+$password = "rootsalasana";
 
 try {
     $pdo = new PDO(

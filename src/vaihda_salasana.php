@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <main class="sivu-sisalto">
         <div class="lomake-laatikko">
-            <form method="POST" class="palvelu-kortti">
+            <form method="POST" class="lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
                 <h2>Vaihda salasana</h2>
 
                 <?php if ($virhe): ?>
@@ -85,23 +85,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="kentta-ryhma">
                     <label for="vanha_salasana">Vanha salasana:</label>
-                    <input type="password" id="vanha_salasana" name="vanha_salasana" required>
+                    <input type="password" id="vanha_salasana" name="vanha_salasana" required class="form-control">
                 </div>
 
                 <div class="kentta-ryhma">
                     <label for="uusi_salasana">Uusi salasana:</label>
-                    <input type="password" id="uusi_salasana" name="uusi_salasana" minlength="8" required>
+                    <input type="password" id="uusi_salasana" name="uusi_salasana" minlength="8" required class="form-control">
                 </div>
 
                 <div class="kentta-ryhma">
                     <label for="vahvista_salasana">Vahvista uusi salasana:</label>
-                    <input type="password" id="vahvista_salasana" name="vahvista_salasana" minlength="8" required>
+                    <input type="password" id="vahvista_salasana" name="vahvista_salasana" minlength="8" required class="form-control">
                 </div>
 
-                <button type="submit" class="btn lisaa-btn w-100">Vaihda salasana</button>
+                <button type="submit" class="change btn">Vaihda salasana</button>
+                <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
             </form>
 
-            <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
+            
         </div>
     </main>
 

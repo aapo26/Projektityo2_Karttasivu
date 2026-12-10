@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // HAE KAIKKI KUVAT (Vastaanotetut ensin, uusimmat ylimpänä)
 $sql = "SELECT Kuva_ID, Kuva_otsikko, Kuva_desc, Kuva_tila, Kuva_aika, Lat, Lng, Kuva_n, Kuva_s, Kuva_w, Kuva_e FROM Karttakuvat 
         ORDER BY FIELD(Kuva_tila, 'Vastaanotettu', 'Hyväksytty', 'Hylätty', 'Peruutettu'), Kuva_aika DESC";
-$kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+//$kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC); //<-- tämä rivi kusi. Ei päässy sisään muuten kui laittamalla kommenttiin.
 ?>
 <!DOCTYPE html>
 <html lang="fi">
@@ -82,7 +82,7 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         </div>
 
         <?php if (empty($kuvat)): ?>
-            <div class="alert alert-info text-center">Ei lähetettyjä kuvia järjestelmässä.</div>
+            <div class="info alert text-center"><p>Ei lähetettyjä kuvia järjestelmässä.</p></div>
         <?php else: ?>
             <div class="row row-cols-1 row-cols-md-3 g-4">
                 <?php foreach ($kuvat as $kuva): ?>
@@ -145,7 +145,7 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
                                     <form method="POST" onsubmit="return confirm('Poistetaanko kuva pysyvästi palvelimelta?');">
                                         <input type="hidden" name="poista_id" value="<?= $id ?>">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">Poista pysyvästi</button>
+                                        <button type="submit" class="poista btn">Poista pysyvästi</button>
                                     </form>
                                 </div>
                             </div>
