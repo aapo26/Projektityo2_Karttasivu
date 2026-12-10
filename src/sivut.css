@@ -1,4 +1,4 @@
-/*Notifications of errors and successes below*/
+/*Notifications of infos, errors and successes below*/
 div.ilmoitus.virhe {
     color: #ffffff; /* valkoinen */
     background-color: #d6424e; /* Punainen */
@@ -20,6 +20,18 @@ div.ilmoitus.onnistui {
     border-radius: 4px;
     max-width: 100%;
     width: 400px;
+    text-align: center;
+}
+
+div.info.alert {
+    color: #6ddad1; /* Sininen */
+    background-color: #34dbc5; /* Vaaleansininen */
+    border: 1px solid #0a4e4b; /* Vaaleansininen */
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    max-width: 100%;
+    width: 800px;
     text-align: center;
 }
 /*Notifications of errors and successes above*/
