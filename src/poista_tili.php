@@ -59,11 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     
         <div class="lomake-laatikko">
-            <form method="POST" class="palvelu-kortti">
+            <form method="POST" class="lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
                 <h2>Poista tili</h2>
 
-                <div class="ilmoitus virhe">
-                    <strong>Varoitus!</strong> Tilin poistaminen poistaa tilisi käytöstä. Et voi enää kirjautua sisään tämän jälkeen.
+                <div class="text-center">
+                    <p class="warning-text">
+                        <strong >HUOM!</strong>
+                    </p>
+                    <p>
+                        <strong>Tilin poistaminen poistaa tilisi käytöstä. 
+                        <br>
+                        Et voi enää kirjautua sisään tämän jälkeen.</strong>
+                    </p>
                 </div>
 
                 <?php if ($virhe): ?>
@@ -72,12 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma text-center">
                     <label for="salasana">Vahvista tilin poistaminen salasanallasi:</label>
-                    <input type="password" id="salasana" name="salasana" required>
+                    <input type="password" id="salasana" name="salasana" required class="form-control">
                 </div>
 
-                <button type="submit" class="btn btn-peruuta w-100"
+                <button type="submit" class="poista btn"
                 onclick="return confirm('Oletko aivan varma, että haluat poistaa tilisi käytöstä?');">
                     Poista tili
                 </button>

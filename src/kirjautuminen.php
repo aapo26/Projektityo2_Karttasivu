@@ -69,19 +69,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <main class="sivu-sisalto align-items-center">
         <div class="lomake-laatikko">
-            <form action="kirjautuminen.php" method="post" class=" lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
+            <form action="kirjautuminen.php" method="post" class="lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
                 <div class="mb-4 text-center">
                     <h2>Kirjaudu sisään</h2>
                 </div>
 
                 <?php if (!empty($virheviesti)): ?>
-                    <div class="ilmoitus virhe mb-3">
+                    <div class="ilmoitus virhe">
                         <?php echo htmlspecialchars($virheviesti); ?>
                     </div>
                 <?php endif; ?>
                 
                 <?php if (!empty($onnistumisviesti)): ?>
-                    <div class="ilmoitus onnistui mb-3">
+                    <div class="ilmoitus onnistui">
                         <?php echo htmlspecialchars($onnistumisviesti); ?>
                     </div>
                 <?php endif; ?>

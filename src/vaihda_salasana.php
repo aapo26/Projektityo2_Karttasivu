@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <main class="sivu-sisalto">
         <div class="lomake-laatikko">
-            <form method="POST" class="palvelu-kortti">
+            <form method="POST" class="lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
                 <h2>Vaihda salasana</h2>
 
                 <?php if ($virhe): ?>
@@ -98,10 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="password" id="vahvista_salasana" name="vahvista_salasana" minlength="8" required class="form-control">
                 </div>
 
-                <button type="submit" class="btn lisaa-btn">Vaihda salasana</button>
+                <button type="submit" class="change btn">Vaihda salasana</button>
+                <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
             </form>
 
-            <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
+            
         </div>
     </main>
 
