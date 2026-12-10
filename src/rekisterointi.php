@@ -59,41 +59,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <?php include 'Header.php'; ?>
 
-    <main class="sivu-sisalto">
+    <main class="sivu-sisalto align-items-center">
         <div class="lomake-laatikko">
-            <form action="rekisterointi.php" method="post" class="palvelu-kortti">
-                <h2>Rekisteröidy</h2>
-                
+            <form action="rekisterointi.php" method="post" class=" lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
+                <div class="mb-4 text-center">
+                    <h2>Rekisteröidy</h2>
+                </div>
                 <?php if (!empty($virheviesti)): ?>
                     <div class="ilmoitus virhe">
                         <?php echo htmlspecialchars($virheviesti); ?>
                     </div>
                 <?php endif; ?>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="firstname">Etunimi:</label>
-                    <input type="text" id="firstname" name="firstname" required>
+                    <input type="text" id="firstname" name="firstname" required class="form-control"
+                    placeholder="ex. Maija" maxlength="100">
                 </div>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="lastname">Sukunimi:</label>
-                    <input type="text" id="lastname" name="lastname" required>
+                    <input type="text" id="lastname" name="lastname" required class="form-control"
+                    placeholder="ex. Virtanen" maxlength="100"> 
                 </div>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="sahkoposti">Sähköposti:</label>
-                    <input type="email" id="sahkoposti" name="sahkoposti" required>
+                    <input type="email" id="sahkoposti" name="sahkoposti" required class="form-control"
+                    placeholder="ex. maija.virtanen@gmail.com" maxlength="100">
                 </div>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="password">Salasana:</label>
-                    <input type="password" id="password" name="password" minlength="8" required>
+                    <input type="password" id="password" name="password" minlength="8" required class="form-control"
+                    placeholder="salasana (vähintään 8 merkkiä)">
                 </div>
                 
-                <button type="submit" id="registerBtn" class="btn lisaa-btn w-100">Rekisteröidy</button>
+                <button type="submit" id="registerBtn" class="register btn">Rekisteröidy</button>
+                <p class="text-center mt-3">Onko sinulla jo tili? <a href="kirjautuminen.php">Kirjaudu tästä!</a></p>
             </form>
             
-            <p class="teksti-keskella">Onko sinulla jo tili? <a href="kirjautuminen.php">Kirjaudu tästä!</a></p>
+            
         </div>
     </main>
 

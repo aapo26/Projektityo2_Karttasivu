@@ -61,43 +61,46 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kirjautuminen</title>
-    <link rel="stylesheet" href="Sivut.css">
+    <link rel="stylesheet" href="sivut.css">
 </head>
 <body>
 
     <?php include 'Header.php'; ?>
 
-    <main class="sivu-sisalto">
+    <main class="sivu-sisalto align-items-center">
         <div class="lomake-laatikko">
-            <form action="kirjautuminen.php" method="post" class="palvelu-kortti">
-                <h2>Kirjaudu sisään</h2>
-                
+            <form action="kirjautuminen.php" method="post" class=" lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
+                <div class="mb-4 text-center">
+                    <h2>Kirjaudu sisään</h2>
+                </div>
+
                 <?php if (!empty($virheviesti)): ?>
-                    <div class="ilmoitus virhe">
+                    <div class="ilmoitus virhe mb-3">
                         <?php echo htmlspecialchars($virheviesti); ?>
                     </div>
                 <?php endif; ?>
                 
                 <?php if (!empty($onnistumisviesti)): ?>
-                    <div class="ilmoitus onnistui">
+                    <div class="ilmoitus onnistui mb-3">
                         <?php echo htmlspecialchars($onnistumisviesti); ?>
                     </div>
                 <?php endif; ?>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="sahkoposti">Sähköpostiosoite:</label>
-                    <input type="email" id="sahkoposti" name="sahkoposti" placeholder="esimerkki@sähköposti.fi" required>
+                    <input type="email" id="sahkoposti" name="sahkoposti" placeholder="esimerkki@sähköposti.fi" required class="form-control">
                 </div>
                 
-                <div class="kentta-ryhma">
+                <div class="kentta-ryhma mb-3">
                     <label for="password">Salasana:</label>
-                    <input type="password" id="password" name="password" placeholder="Syötä salasana" required>
+                    <input type="password" id="password" name="password" placeholder="Syötä salasana" required class="form-control">
                 </div>
                 
-                <button type="submit" class="btn lisaa-btn w-100">Kirjaudu</button>
+                <button type="submit" class="login btn">Kirjaudu</button>
+                <p class="text-center">Ei vielä tiliä? <a href="rekisterointi.php">Rekisteröidy tästä!</a></p>
             </form>
             
-            <p class="teksti-keskella">Ei vielä tiliä? <a href="rekisterointi.php">Rekisteröidy tästä!</a></p>
+            
         </div>
     </main>
 

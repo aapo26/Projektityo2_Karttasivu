@@ -89,7 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["peruuta_kuva_id"])) {
 $omatKuvat = [];
 if ($kayttaja) {
     $omatStmt = $pdo->prepare("SELECT Kuva_ID, Kuva_otsikko, Kuva_desc, Kuva_tila, Kuva_n FROM Karttakuvat WHERE Kuva_lisaaja = ? ORDER BY Kuva_aika DESC");
-    $omatStmt->execute([$kayttaja["User_ID"]]);
+    //$omatStmt->execute([$kayttaja["User_ID"]]);
     $omatKuvat = $omatStmt->fetchAll(PDO::FETCH_ASSOC);
 }
 ?>

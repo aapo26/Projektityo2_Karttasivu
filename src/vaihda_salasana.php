@@ -85,20 +85,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="kentta-ryhma">
                     <label for="vanha_salasana">Vanha salasana:</label>
-                    <input type="password" id="vanha_salasana" name="vanha_salasana" required>
+                    <input type="password" id="vanha_salasana" name="vanha_salasana" required class="form-control">
                 </div>
 
                 <div class="kentta-ryhma">
                     <label for="uusi_salasana">Uusi salasana:</label>
-                    <input type="password" id="uusi_salasana" name="uusi_salasana" minlength="8" required>
+                    <input type="password" id="uusi_salasana" name="uusi_salasana" minlength="8" required class="form-control">
                 </div>
 
                 <div class="kentta-ryhma">
                     <label for="vahvista_salasana">Vahvista uusi salasana:</label>
-                    <input type="password" id="vahvista_salasana" name="vahvista_salasana" minlength="8" required>
+                    <input type="password" id="vahvista_salasana" name="vahvista_salasana" minlength="8" required class="form-control">
                 </div>
 
-                <button type="submit" class="btn lisaa-btn w-100">Vaihda salasana</button>
+                <button type="submit" class="btn lisaa-btn">Vaihda salasana</button>
             </form>
 
             <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
