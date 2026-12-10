@@ -1,0 +1,86 @@
+<?php
+session_start();
+require_once "Yhteys.php";
+require_once "Oikeudet.php";
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: kirjautuminen.php");
+    exit();
+}
+
+$virhe = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $salasana = is_string($_POST['salasana'] ?? null) ? $_POST['salasana'] : "";
+
+    // Hakee salasanan oikeasta User-taulusta ja oikealla sarakkeennimellä
+    $stmt = $pdo->prepare(
+        "SELECT User_salasanahash FROM User WHERE User_ID = ?"
+    );
+    $stmt->execute([$_SESSION['user_id']]);
+    $kayttaja = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($kayttaja && password_verify($salasana, $kayttaja['User_salasanahash'])) {
+
+        // Päivittää tilin Inactive-tilaan poistamisen sijaan
+        $stmt = $pdo->prepare(
+            "UPDATE User SET User_tiering = ? WHERE User_ID = ?"
+        );
+        $stmt->execute([tier_id("Inactive", 4), $_SESSION['user_id']]);
+
+        // Kirjaa käyttäjän ulos
+        $_SESSION = [];
+        session_destroy();
+
+        header("Location: kirjautuminen.php");
+        exit();
+
+    } else {
+        $virhe = "Salasana on väärä. Tiliä ei poistettu.";
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poista tili</title>
+    <link rel="stylesheet" href="Sivut.css">
+</head>
+<body>
+
+    <?php include 'Header.php'; ?>
+
+    <main class="sivu-sisalto">
+        <div class="lomake-laatikko">
+            <form method="POST" class="palvelu-kortti">
+                <h2>Poista tili</h2>
+
+                <div class="ilmoitus virhe">
+                    <strong>Varoitus!</strong> Tilin poistaminen poistaa tilisi käytöstä. Et voi enää kirjautua sisään tämän jälkeen.
+                </div>
+
+                <?php if ($virhe): ?>
+                    <div class="ilmoitus virhe">
+                        <?= htmlspecialchars($virhe) ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="kentta-ryhma">
+                    <label for="salasana">Vahvista tilin poistaminen salasanallasi:</label>
+                    <input type="password" id="salasana" name="salasana" required>
+                </div>
+
+                <button type="submit" class="btn btn-peruuta w-100"
+                        onclick="return confirm('Oletko aivan varma, että haluat poistaa tilisi käytöstä?');">
+                    Poista tili
+                </button>
+            </form>
+
+            <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
+        </div>
+    </main>
+
+</body>
+</html>

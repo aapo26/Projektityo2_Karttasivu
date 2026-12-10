@@ -1,60 +1,101 @@
 <?php
-require "istunto.php";
+require_once "Yhteys.php";
+require_once "Oikeudet.php";
 
-if (kayttaja()) {
-    header("Location: index.php");
+// Jos käyttäjä on jo kirjautunut sisään -> ohjataan suoraan etusivulle
+if (nykyinen_kayttaja()) {
+    header("Location: Etusivu.php");
     exit();
 }
 
-$virhe = "";
+// Luo muuttujan mahdollisille virheviesteille, jotka halutaan näyttää lomakkeella
+$virheviesti = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    tarkista_csrf();
-    $etunimi = syote("firstname");
-    $sukunimi = syote("lastname");
-    $sahkoposti = syote("sahkoposti");
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $etunimi = trim($_POST["firstname"] ?? "");
+    $sukunimi = trim($_POST["lastname"] ?? "");
+    $sahkoposti = trim($_POST["sahkoposti"] ?? "");
     $salasana = is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
 
-    if ($etunimi === "" || $sukunimi === "" || mb_strlen_turva($etunimi) > 100 || mb_strlen_turva($sukunimi) > 100) {
-        $virhe = "Täytä etu- ja sukunimi (enintään 100 merkkiä).";
+    if ($etunimi === "" || $sukunimi === "" || preg_match_all('/./su', $etunimi) > 100 || preg_match_all('/./su', $sukunimi) > 100) {
+        $virheviesti = "Virhe: Täytä etu- ja sukunimi (enintään 100 merkkiä).";
     } elseif (!filter_var($sahkoposti, FILTER_VALIDATE_EMAIL) || strlen($sahkoposti) > 100) {
-        $virhe = "Virheellinen sähköpostiosoite.";
+        $virheviesti = "Virhe: Virheellinen sähköpostiosoite.";
     } elseif (strlen($salasana) < 8) {
-        $virhe = "Salasanassa pitää olla vähintään 8 merkkiä.";
+        $virheviesti = "Virhe: Salasanassa pitää olla vähintään 8 merkkiä.";
     } else {
-        $stmt = $pdo->prepare("SELECT User_ID FROM User WHERE User_email = ?");
-        $stmt->execute([$sahkoposti]);
-        if ($stmt->fetch()) {
-            $virhe = "Sähköpostiosoite on jo rekisteröity.";
+        // Kryptaa salasanan
+        $salasana_hash = password_hash($salasana, PASSWORD_DEFAULT);
+
+        // Tarkistaa, onko sähköposti jo olemassa tietokannassa
+        $check_email = $pdo->prepare("SELECT User_email FROM User WHERE User_email = ?");
+        $check_email->execute([$sahkoposti]);
+
+        if ($check_email->fetch()) {
+            $virheviesti = "Virhe: Sähköpostiosoite on jo rekisteröity!";
         } else {
-            // Uusi käyttäjä saa aina roolin 1 (User)
-            $stmt = $pdo->prepare("INSERT INTO User (User_etunimi, User_sukunimi, User_email, User_salasanahash, User_luotu, User_tiering) VALUES (?, ?, ?, ?, NOW(), 1)");
-            $stmt->execute([$etunimi, $sukunimi, $sahkoposti, password_hash($salasana, PASSWORD_DEFAULT)]);
-            header("Location: kirjautuminen.php?viesti=rekisterointi_ok");
-            exit();
+            // Uusi käyttäjä saa aina perusroolin (User)
+            $rektiedot = $pdo->prepare("INSERT INTO User (User_etunimi, User_sukunimi, User_email, User_salasanahash, User_luotu, User_tiering) VALUES (?, ?, ?, ?, NOW(), ?)");
+
+            if ($rektiedot->execute([$etunimi, $sukunimi, $sahkoposti, $salasana_hash, tier_id("User", 1)])) {
+                header("Location: kirjautuminen.php?viesti=rekisterointi_ok");
+                exit();
+            } else {
+                $virheviesti = "Virhe: Jotain meni pieleen!";
+            }
         }
     }
-}
-
-// Merkkien määrä ilman mbstring-laajennusta
-function mb_strlen_turva($t) {
-    return preg_match_all('/./su', $t);
 }
 ?>
 <!DOCTYPE html>
 <html lang="fi">
-<head><meta charset="UTF-8"><title>Rekisteröidy</title></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekisteröityminen</title>
+    <link rel="stylesheet" href="Sivut.css">
+</head>
 <body>
-<?php valikko(); ?>
-<h1>Rekisteröidy</h1>
-<p><?= h($virhe) ?></p>
-<form method="post">
-    <?= csrf_kentta() ?>
-    <p>Etunimi: <input name="firstname" maxlength="100" required></p>
-    <p>Sukunimi: <input name="lastname" maxlength="100" required></p>
-    <p>Sähköposti: <input type="email" name="sahkoposti" maxlength="100" required></p>
-    <p>Salasana: <input type="password" name="password" minlength="8" required></p>
-    <button>Rekisteröidy</button>
-</form>
+
+    <?php include 'Header.php'; ?>
+
+    <main class="sivu-sisalto">
+        <div class="lomake-laatikko">
+            <form action="rekisterointi.php" method="post" class="palvelu-kortti">
+                <h2>Rekisteröidy</h2>
+                
+                <?php if (!empty($virheviesti)): ?>
+                    <div class="ilmoitus virhe">
+                        <?php echo htmlspecialchars($virheviesti); ?>
+                    </div>
+                <?php endif; ?>
+                
+                <div class="kentta-ryhma">
+                    <label for="firstname">Etunimi:</label>
+                    <input type="text" id="firstname" name="firstname" required>
+                </div>
+                
+                <div class="kentta-ryhma">
+                    <label for="lastname">Sukunimi:</label>
+                    <input type="text" id="lastname" name="lastname" required>
+                </div>
+                
+                <div class="kentta-ryhma">
+                    <label for="sahkoposti">Sähköposti:</label>
+                    <input type="email" id="sahkoposti" name="sahkoposti" required>
+                </div>
+                
+                <div class="kentta-ryhma">
+                    <label for="password">Salasana:</label>
+                    <input type="password" id="password" name="password" minlength="8" required>
+                </div>
+                
+                <button type="submit" id="registerBtn" class="btn lisaa-btn w-100">Rekisteröidy</button>
+            </form>
+            
+            <p class="teksti-keskella">Onko sinulla jo tili? <a href="kirjautuminen.php">Kirjaudu tästä!</a></p>
+        </div>
+    </main>
+
 </body>
 </html>

@@ -1,24 +1,25 @@
 <?php
-require "istunto.php";
+require_once "Yhteys.php";
+require_once "Oikeudet.php";
 
-$stmt = $pdo->prepare("SELECT Kuva_lisaaja, Kuva_tiedosto, Kuva_tila FROM Kuva WHERE Kuva_ID = ?");
-$stmt->execute([(int)($_GET["id"] ?? 0)]);
-$kuva = $stmt->fetch();
-$k = kayttaja();
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+$stmt = $pdo->prepare("SELECT Kuva_data, Kuva_mime, Kuva_tila, Kuva_lisaaja FROM Karttakuvat WHERE Kuva_ID = ?");
+$stmt->execute([$id]);
+$kuva = $stmt->fetch(PDO::FETCH_ASSOC);
+$k = nykyinen_kayttaja();
 
-// Hyväksymätön kuva näkyy vain lisääjälle ja ylläpidolle
-$saa = $kuva && ($kuva["Kuva_tila"] === "approved"
-    || on_admin($k)
-    || ($k && (int)$k["User_ID"] === (int)$kuva["Kuva_lisaaja"]));
+// Hyväksytyt kuvat näkyvät kaikille. Muut näkyvät vain lisääjälle ja ylläpitäjälle.
+$saa = $kuva && $kuva["Kuva_data"] && (
+    $kuva["Kuva_tila"] === "Hyväksytty"
+    || ($k && ((int)$k["User_ID"] === (int)$kuva["Kuva_lisaaja"] || on_admin()))
+);
 
-$polku = $saa ? UPLOAD_KANSIO . "/" . basename($kuva["Kuva_tiedosto"]) : "";
-if (!$saa || !is_file($polku)) {
+if (!$saa) {
     http_response_code(404);
-    exit("Kuvaa ei löydy.");
+    exit;
 }
 
-header("Content-Type: " . (new finfo(FILEINFO_MIME_TYPE))->file($polku));
-header("Content-Length: " . filesize($polku));
+header("Content-Type: " . $kuva["Kuva_mime"]);
+header("Content-Length: " . strlen($kuva["Kuva_data"]));
 header("X-Content-Type-Options: nosniff");
-header("Cache-Control: private, no-store");
-readfile($polku);
+echo $kuva["Kuva_data"];
