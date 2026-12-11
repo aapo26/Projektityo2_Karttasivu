@@ -101,10 +101,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type="submit" class="change btn">Vaihda salasana</button>
                 <p class="teksti-keskella"><a href="Profiili.php">← Takaisin profiiliin</a></p>
             </form>
-
-            
         </div>
     </main>
-
+    <div class="fixed-bottom">
+        <?php include "footer.php"; ?>
+    </div>
+    
 </body>
 </html>

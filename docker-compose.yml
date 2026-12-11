@@ -1,5 +1,3 @@
-name: kuvakartta-testi
-
 services:
   web:
     build: .
@@ -7,37 +5,38 @@ services:
       - "8080:80"
     volumes:
       - ./src:/var/www/html
-      - uploads_data:/var/www/uploads
     depends_on:
       db:
         condition: service_healthy
 
   db:
     image: mysql:8.0
+    restart: always
     environment:
-      MYSQL_DATABASE: tilausjarjestelma
-      MYSQL_USER: kuvakartta
-      MYSQL_PASSWORD: testisalasana
-      MYSQL_ROOT_PASSWORD: rootsalasana
-    volumes:
-      - mysql_data:/var/lib/mysql
-      - ./database:/docker-entrypoint-initdb.d:ro
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass
+    ports:
+      - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootsalasana"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
       interval: 5s
       timeout: 5s
-      retries: 30
+      retries: 10
 
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: phpmyadmin/phpmyadmin
+    restart: always
     ports:
       - "8081:80"
     environment:
       PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
-  mysql_data:
-  uploads_data:
+  dbdata:

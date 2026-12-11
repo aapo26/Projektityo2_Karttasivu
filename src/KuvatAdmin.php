@@ -56,13 +56,18 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin – Karttakuvien hallinta</title>
+    <link rel="stylesheet" href="sivut.css">
 
-        <?php include "Header.php";?>
+    <?php include "Header.php";?>
         
     <style>
         .admin-kuva {
             height: 200px;
             object-fit: cover;
+            transition: transform 200ms ease;
+        }
+        .admin-kuva:hover {
+            transform: scale(0.96);
         }
         .kortti-passiivinen {
             opacity: 0.75;
@@ -105,13 +110,13 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
                             <div class="card-footer bg-white border-top-0 pb-3">
                                 <!-- TILA -->
                                 <?php if ($tila === "Hyväksytty"): ?>
-                                    <div class="alert alert-success py-1 px-2 mb-2 text-center fw-bold">✓ Hyväksytty (Kartalla)</div>
+                                    <div class="alert hyvaksytty py-1 px-2 mb-2 text-center fw-bold">✓ Hyväksytty (Kartalla)</div>
                                 <?php elseif ($tila === "Hylätty"): ?>
-                                    <div class="alert alert-danger py-1 px-2 mb-2 text-center fw-bold">✕ Hylätty</div>
+                                    <div class="alert hylatty py-1 px-2 mb-2 text-center fw-bold">✕ Hylätty</div>
                                 <?php elseif ($tila === "Peruutettu"): ?>
-                                    <div class="alert alert-secondary py-1 px-2 mb-2 text-center fw-bold">⊘ Peruutettu</div>
+                                    <div class="alert peruutettu py-1 px-2 mb-2 text-center fw-bold">⊘ Peruutettu</div>
                                 <?php else: ?>
-                                    <div class="alert alert-warning py-1 px-2 mb-2 text-center fw-bold">● Vastaanotettu</div>
+                                    <div class="alert vastaanotettu py-1 px-2 mb-2 text-center fw-bold">● Vastaanotettu</div>
                                 <?php endif; ?>
 
                                 <!-- TOIMINTONAPIT -->

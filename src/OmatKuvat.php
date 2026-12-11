@@ -89,7 +89,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             background: #f4f6f8;
             color: #222;
             margin: 0;
-            padding: 20px;
+            padding: 0px;
         }
 
         .container {

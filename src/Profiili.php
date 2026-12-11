@@ -15,8 +15,7 @@ $profiiliKayttaja = vaadi_kirjautuminen();
         <title>Profiili</title>
 
         <link rel="stylesheet" href="Sivut.css">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        
     </head>
 
     <body>
@@ -37,19 +36,19 @@ $profiiliKayttaja = vaadi_kirjautuminen();
                 </div>
 
         <div class="col-md-12">
-            <a href="OmatKuvat.php" class="btn btn-info">
+            <a href="OmatKuvat.php" class="oma btn">
                 Kuvakartta ja omat kuvat
             </a>
         </div>
 
         <div class="col-md-12">
-            <a href="vaihda_kayttajanimi.php" class="btn btn-primary">
+            <a href="vaihda_kayttajanimi.php" class="change btn">
                 Vaihda käyttäjänimi
             </a>
         </div>
 
         <div class="col-md-12">
-            <a href="vaihda_salasana.php" class="btn btn-primary">
+            <a href="vaihda_salasana.php" class="change btn">
                 Vaihda salasana
             </a>
         </div>
@@ -84,6 +83,6 @@ $profiiliKayttaja = vaadi_kirjautuminen();
                         
             </div>
         </section>
-
+        <?php include 'Footer.php'; ?>
     </body>
 </html>

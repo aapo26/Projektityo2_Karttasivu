@@ -36,18 +36,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <?php include 'Header.php'; ?>
 <main class="sivu-sisalto">
     <div class="lomake-laatikko">
-        <form method="post" class="palvelu-kortti">
-            <h2>Käyttäjänimi</h2>
-            <?php if ($virhe): ?><div class="ilmoitus virhe"><?= htmlspecialchars($virhe) ?></div><?php endif; ?>
-            <?php if ($ok): ?><div class="ilmoitus onnistui"><?= htmlspecialchars($ok) ?></div><?php endif; ?>
+        <form action="vaihda_kayttajanimi.php" method="post" class="lomake-laatikko container m-5 p-5 px-md-5 col-md-6 col-lg-4 mx-auto rounded-3">
+            <div class="mb-2 text-center"> 
+                <h2>Käyttäjänimi</h2>
+            </div>
+            <?php if ($virhe): ?>
+                <div class="ilmoitus virhe"><?= htmlspecialchars($virhe) ?></div>
+            <?php endif; ?>
+            <?php if ($ok): ?>
+                <div class="ilmoitus onnistui"><?= htmlspecialchars($ok) ?></div>
+            <?php endif; ?>
             <div class="kentta-ryhma">
                 <label for="nimimerkki">Käyttäjänimi (näkyy kuvien julkaisijana):</label>
-                <input type="text" id="nimimerkki" name="nimimerkki" value="<?= htmlspecialchars($nimi) ?>" minlength="3" maxlength="30" required>
+                <input type="text" id="nimimerkki" name="nimimerkki" value="<?= htmlspecialchars($nimi) ?>" placeholder="Käyttäjänimi (3-30 merkkiä)" minlength="3" maxlength="30" required class="form-control">
             </div>
-            <button type="submit" class="btn lisaa-btn w-100">Tallenna</button>
+            <button type="submit" class="change btn">Tallenna</button>
+            <p class="text-center"><a href="Profiili.php">← Takaisin profiiliin</a></p>
         </form>
-        <p class="teksti-keskella"><a href="Profiili.php">Takaisin profiiliin</a></p>
+        
     </div>
 </main>
+    <div class="fixed-bottom">
+        <?php include "footer.php"; ?>
+    </div>
 </body>
 </html>

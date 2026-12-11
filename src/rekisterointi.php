@@ -115,6 +115,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
         </div>
     </main>
-
+    <div class="fixed-bottom">
+        <?php include "footer.php"; ?>
+    </div>
 </body>
 </html>
