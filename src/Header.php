@@ -18,7 +18,7 @@ $onAdmin = on_admin();
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar" aria-controls="mynavbar" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <a class="navbar-brand site-navbar-logo" href="Etusivu.php"><img src="internalpics/Kuvakartta.png" alt="Nettisivun logo"></a>
+      <a class="navbar-brand site-navbar-logo" href="Etusivu.php"><img src="internalpics/PicPlacelogo.png" alt="Nettisivun logo"></a>
       <div class="collapse navbar-collapse" id="mynavbar">
         <!-- Vasemman puolen linkit -->
         <ul class="navbar-nav me-auto">
