@@ -23,12 +23,18 @@ if (isset($_GET["viesti"])) {
 
 // Lomakkeen käsittely kirjautumista varten
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $sahkoposti = trim($_POST["sahkoposti"] ?? "");
+    $tunnus = is_string($_POST["tunnus"] ?? null) ? trim($_POST["tunnus"]) : "";
     $salasana = is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
 
-    if (!empty($sahkoposti) && !empty($salasana)) {
-        $stmt = $pdo->prepare("SELECT User_ID, User_etunimi, User_salasanahash, User_tiering FROM User WHERE User_email = ?");
-        $stmt->execute([$sahkoposti]);
+    if ($tunnus !== "" && $salasana !== "") {
+        $stmt = $pdo->prepare(
+            "SELECT User_ID, User_etunimi, User_salasanahash, User_tiering
+             FROM User
+             WHERE User_email = ? OR User_nimimerkki = ?
+             ORDER BY CASE WHEN User_email = ? THEN 0 ELSE 1 END
+             LIMIT 1"
+        );
+        $stmt->execute([$tunnus, $tunnus, $tunnus]);
         $user_data = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user_data) {
@@ -48,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $virheviesti = "Virhe: Väärä salasana!";
             }
         } else {
-            $virheviesti = "Virhe: Sähköpostiosoitetta ei löydy!";
+            $virheviesti = "Virhe: Käyttäjänimeä tai sähköpostiosoitetta ei löydy!";
         }
     } else {
         $virheviesti = "Täytä kaikki kentät!";
@@ -87,8 +93,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php endif; ?>
                 
                 <div class="kentta-ryhma mb-3">
-                    <label for="sahkoposti">Sähköpostiosoite:</label>
-                    <input type="email" id="sahkoposti" name="sahkoposti" placeholder="esimerkki@sähköposti.fi" required class="form-control">
+                    <label for="tunnus">Sähköpostiosoite tai käyttäjänimi:</label>
+                    <input type="text" id="tunnus" name="tunnus" placeholder="Sähköpostiosoite tai käyttäjänimi" autocomplete="username" required class="form-control">
                 </div>
                 
                 <div class="kentta-ryhma mb-3">
@@ -103,9 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
         </div>
     </main>
-    <div class="fixed-bottom">
-        <?php include "footer.php"; ?>
-    </div>
+    <?php include "footer.php"; ?>
 </body>
 </html>
 
