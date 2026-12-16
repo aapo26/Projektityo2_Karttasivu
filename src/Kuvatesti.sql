@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Isäntä: db
--- Luontiaika: 11.12.2026 klo 08:09
+-- Luontiaika: 16.12.2026 klo 08:49
 -- Palvelimen versio: 8.0.46
 -- PHP-versio 8.3.26
 
@@ -38,19 +38,23 @@ CREATE TABLE `Karttakuvat` (
   `Kuva_n` decimal(10,7) NOT NULL,
   `Kuva_s` decimal(10,7) NOT NULL,
   `Kuva_w` decimal(10,7) NOT NULL,
-  `Kuva_e` decimal(10,7) NOT NULL
+  `Kuva_e` decimal(10,7) NOT NULL,
+  `Kuva_ilmianto_syy` varchar(1000) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Vedos taulusta `Karttakuvat`
 --
 
-INSERT INTO `Karttakuvat` (`Kuva_ID`, `Kuva_lisaaja`, `Kuva_polku`, `Kuva_otsikko`, `Kuva_desc`, `Kuva_aika`, `Kuva_tila`, `Kuva_n`, `Kuva_s`, `Kuva_w`, `Kuva_e`) VALUES
-(35, 6, 'uploads/kuva_35.jpg', 'mr', '', '2026-12-10 10:16:35', 'Hyväksytty', -73.3825693, -73.3826121, 41.1900066, 41.1901850),
-(38, 6, 'uploads/kuva_38.png', 'mr', '', '2026-12-10 12:41:53', 'Hyväksytty', 62.8820163, 62.8795907, 27.5986004, 27.6056600),
-(39, 2, 'uploads/kuva_57e3a5d8ee69c6f3148ac100.jpg', 'marvin jumpscare', '', '2026-12-11 07:49:21', 'Vastaanotettu', 63.0753491, 63.0729260, 27.2585821, 27.2670134),
-(40, 2, 'uploads/kuva_d35c45e0b5e4b6902a906013.jpg', 'marvin jumpscare', '', '2026-12-11 07:51:20', 'Hyväksytty', 61.0833186, 61.0808956, 24.5122790, 24.5201961),
-(41, 2, 'uploads/kuva_5c038a90891b7f2f38862a84.jpg', 'marvin jumpscare 2', '', '2026-12-11 07:55:20', 'Hyväksytty', 61.0832563, 61.0808334, 24.5213342, 24.5235014);
+INSERT INTO `Karttakuvat` (`Kuva_ID`, `Kuva_lisaaja`, `Kuva_polku`, `Kuva_otsikko`, `Kuva_desc`, `Kuva_aika`, `Kuva_tila`, `Kuva_n`, `Kuva_s`, `Kuva_w`, `Kuva_e`, `Kuva_ilmianto_syy`) VALUES
+(35, 6, 'uploads/kuva_35.jpg', 'mr', '', '2026-12-10 10:16:35', 'Hyväksytty', -73.3825693, -73.3826121, 41.1900066, 41.1901850, NULL),
+(38, 6, 'uploads/kuva_38.png', 'mr', '', '2026-12-10 12:41:53', 'Hyväksytty', 62.8820163, 62.8795907, 27.5986004, 27.6056600, NULL),
+(39, 2, 'uploads/kuva_57e3a5d8ee69c6f3148ac100.jpg', 'marvin jumpscare', '', '2026-12-11 07:49:21', 'Hyväksytty', 63.0753491, 63.0729260, 27.2585821, 27.2670134, NULL),
+(40, 2, 'uploads/kuva_d35c45e0b5e4b6902a906013.jpg', 'marvin jumpscare', '', '2026-12-11 07:51:20', 'Hyväksytty', 61.0833186, 61.0808956, 24.5122790, 24.5201961, 'r'),
+(42, 2, 'uploads/kuva_fee157dc42d3a9c7f560756b.png', 'Rip Kirk', '', '2026-12-15 07:01:23', 'Hyväksytty', 40.2776697, 40.2775121, -111.7140926, -111.7138740, NULL),
+(43, 2, 'uploads/kuva_c9677dcccf327e94d3fa4282.png', 'Kaarle Kirkko', '', '2026-12-15 10:20:21', 'Hyväksytty', 61.6783506, 61.6759251, 27.2655559, 27.2736247, NULL),
+(45, 6, 'uploads/kuva_7f0c406acea6427de07415f3.jpg', 'marv', '', '2026-12-16 10:36:51', 'Peruutettu', 61.0830929, 61.0808724, 24.5218921, 24.5241451, NULL),
+(46, 6, 'uploads/kuva_4043872d057515c267e59986.jpg', 'marvin', '', '2026-12-16 10:37:59', 'Hyväksytty', 61.0834249, 61.0809994, 24.5206904, 24.5280504, NULL);
 
 -- --------------------------------------------------------
 
@@ -75,10 +79,10 @@ CREATE TABLE `User` (
 
 INSERT INTO `User` (`User_ID`, `User_etunimi`, `User_sukunimi`, `User_email`, `User_salasanahash`, `User_luotu`, `User_tiering`, `User_nimimerkki`) VALUES
 (2, 'Jimi', 'Mustanen', 'jimimustonen25112@gmail.com', '$2y$10$ItFad97/QtoaALZCeuHwgORT/3b6HqpJMdWxYSwNlLq/4B8Ia4lP.', '2026-11-27 11:27:31', 2, 'Jimbobballs21'),
-(3, 'Aapo', 'Ronkainen', 'aapo.ronkainen@gmail.com', '$2y$10$LHekq22bh7MI1W.2AwwsyuZdiyim/mWN1FXOOKgSiusBEX.lJ3z7m', '2026-12-01 06:58:42', 1, NULL),
 (4, 'Roope', 'Toope', 'Soote@gmail.com', '$2y$10$ofpsuFdpWLpv6iDQXKpnf.zJQb7oNubWn0QPc4eWzYi0nz.45g6Te', '2026-12-01 08:07:32', 1, NULL),
 (5, 'COCO', 'JAMBO', 'YAYA@gmail.com', '$2y$10$q2vs/fawa7NPtjeH1PGnk.itaSCMKas7Z8KOFvVG6tVrQKzoRFPnm', '2026-12-02 08:59:47', 1, NULL),
-(6, 'aapo', 'pekka', 'aapopekka@gmail.com', '$2y$10$5obMaeoixIsS2iVU4miqTeK1JAUbHdDLpZPqvv.uzjk13x/uTVFla', '2026-12-09 12:46:23', 2, 'balli');
+(6, 'aapo', 'pekka', 'aapopekka@gmail.com', '$2y$10$5obMaeoixIsS2iVU4miqTeK1JAUbHdDLpZPqvv.uzjk13x/uTVFla', '2026-12-09 12:46:23', 2, 'balli'),
+(7, 'teppo', 'pekka', 'pettotekka@gmail.com', '$2y$10$WFII0tmg984/EANH8ZepGOqU4Nv1qV6ygbVxXEzPXOzq0sBW5q8ay', '2026-12-16 08:33:27', 1, 'qwerty');
 
 -- --------------------------------------------------------
 
@@ -133,13 +137,13 @@ ALTER TABLE `User_Tier`
 -- AUTO_INCREMENT for table `Karttakuvat`
 --
 ALTER TABLE `Karttakuvat`
-  MODIFY `Kuva_ID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
+  MODIFY `Kuva_ID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT for table `User`
 --
 ALTER TABLE `User`
-  MODIFY `User_ID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `User_ID` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `User_Tier`
@@ -161,4 +165,3 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
