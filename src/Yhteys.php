@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('Europe/Helsinki');
+
 $host = "db";
 $dbname = "Kuvatesti";
 $username = "root";
@@ -16,6 +18,8 @@ try {
         PDO::ATTR_ERRMODE,
         PDO::ERRMODE_EXCEPTION
     );
+
+    $pdo->exec("SET time_zone = '" . date('P') . "'");
 
 } catch (PDOException $e) {
     die("Tietokantayhteys epäonnistui.");
