@@ -12,7 +12,7 @@ const MAX_LEVEYS_M = 425;
 const MAX_KORKEUS_M = 270;
 // Kartan zoomaustasot: kuvat näkyvät tästä lähemmäs, ja piirtää voi vasta tästä lähemmäs
 const ZOOM_KUVAT = 14;
-const PIIRTO_MIN_ZOOM = 15;
+const PIIRTO_MIN_ZOOM = 13;
 
 function muotoileMetrit($m) {
     return $m >= 1000 ? ($m / 1000) . " km" : $m . " m";
@@ -94,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["peruuta_kuva_id"])) {
 $omatKuvat = [];
 if ($kayttaja) {
     $omatStmt = $pdo->prepare("SELECT Kuva_ID, Kuva_otsikko, Kuva_desc, Kuva_tila, Kuva_n FROM Karttakuvat WHERE Kuva_lisaaja = ? ORDER BY Kuva_aika DESC");
-    //$omatStmt->execute([$kayttaja["User_ID"]]);
+    $omatStmt->execute([$kayttaja["User_ID"]]);
     $omatKuvat = $omatStmt->fetchAll(PDO::FETCH_ASSOC);
 }
 ?>
@@ -103,7 +103,7 @@ if ($kayttaja) {
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Kuvakartta</title>
+        <title>Etusivu</title>
 
         <link rel="stylesheet" href="sivut.css">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -125,7 +125,7 @@ if ($kayttaja) {
             .kytkin { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; }
             .kytkin input { position: absolute; opacity: 0; width: 0; height: 0; }
             .kytkin-raide { position: relative; width: 46px; height: 26px; background: #efefef; border-radius: 13px; transition: background 0.2s; flex-shrink: 0; }
-            .kytkin-pallo { position: absolute; top: 0; left: 0; width: 26px; height: 26px; background: #ffffff; border: 2px solid #efefef; border-radius: 50%; box-sizing: border-box; transition: left 0.2s, background 0.2s, border-color 0.2s; }
+            .kytkin-pallo { position: absolute; top: 0; left: 0; width: 26px; height: 26px; background: #fff; border: 2px solid #efefef; border-radius: 50%; box-sizing: border-box; transition: left 0.2s, background 0.2s, border-color 0.2s; }
             .kytkin input:checked + .kytkin-raide .kytkin-pallo { left: 20px; background: #2bdda4; border-color: #2bdda4; }
             .kytkin input:focus-visible + .kytkin-raide { outline: 2px solid #1976d2; outline-offset: 2px; }
 
@@ -134,6 +134,46 @@ if ($kayttaja) {
             #map { width: 100%; height: 75vh; min-height: 420px; }
             #map.piirtotila { cursor: crosshair; }
             #map.piirtotila .leaflet-interactive { pointer-events: none !important; }
+            .kartta-kehys.kartan-laajennus {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                z-index: 4999;
+                margin: 0;
+                border-radius: 0;
+                padding: 0;
+                background: #f4f6f8;
+            }
+            .kartta-kehys.kartan-laajennus #map {
+                width: 100vw;
+                height: 100vh;
+                min-height: 100vh;
+            }
+            .fullscreen-piirto { display: none; }
+            .kartta-kehys.kartan-laajennus .fullscreen-piirto {
+                display: block;
+                position: absolute;
+                bottom: 90px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 1001;
+                text-align: center;
+            }
+            .fullscreen-nastat { display: none; }
+            .kartta-kehys.kartan-laajennus .fullscreen-nastat {
+                display: inline-flex;
+                position: absolute;
+                top: 62px;
+                right: 12px;
+                z-index: 1001;
+                padding: 7px 10px;
+                border-radius: 6px;
+                background: rgba(255,255,255,.95);
+                box-shadow: 0 2px 6px rgba(0,0,0,.2);
+            }
+            #fullscreen-piirto-ohje { display: block; max-width: 360px; margin-top: 8px; padding: 6px 10px; border-radius: 5px; background: rgba(255,255,255,.94); box-shadow: 0 2px 5px rgba(0,0,0,.25); font-size: 13px; color: #555; }
+            .fullscreen-nappi { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 34px; text-align: center; border: 0; background: white; color: #222; cursor: pointer; }
 
             .hakukentta { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; gap: 5px; width: min(90%, 450px); }
             .hakukentta input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -167,6 +207,8 @@ if ($kayttaja) {
             .kortti-ala { padding: 0 15px 15px; }
             .tiedot { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; color: #333; }
             .tiedot li { margin-bottom: 4px; }
+            .tiedot a { color: #1976d2; text-decoration: none; font-weight: bold; }
+            .tiedot a:hover { text-decoration: underline; }
 
             /* Kuvahaku kartan alareunassa */
             .kuvahaku { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 1000; width: min(90%, 420px); }
@@ -180,6 +222,8 @@ if ($kayttaja) {
             .kuvahaku-tulokset li.ei-tuloksia:hover { background: white; }
             @media (max-width: 900px) { .kuvahaku { bottom: 60px; } }
             .popup-img { width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; margin-bottom: 10px; }
+            #katso-sijainti { cursor: pointer; color: #1976d2; font-weight: bold; }
+            #katso-sijainti:hover { text-decoration: underline; }
         </style>
     </head>
     <body>
@@ -188,7 +232,7 @@ if ($kayttaja) {
 
         <div class="container">
             <div class="header">
-                <h1>Kuvakartta</h1>
+                <h1>PicPlace</h1>
                 <p>
                     Zoomaa kartalla lähelle, paina "Lisää kuva kartalle" ja vedä suorakulmio paikkaan, jonne haluat kuvan. 
                     <br>Alue saa olla enintään <?= muotoileMetrit(MAX_LEVEYS_M) ?> × <?= muotoileMetrit(MAX_KORKEUS_M) ?> (leveys × korkeus), joten kauempaa katsottuna piirtoalue on pienempi. 
@@ -198,6 +242,11 @@ if ($kayttaja) {
 
             <?php if (isset($_GET["lisatty"])): ?>
                 <div class="alert alert-success">Kuva lähetetty! Se ilmestyy kartalle, kun ylläpitäjä on hyväksynyt sen.</div>
+            <?php endif; ?>
+            <?php if (($_GET["ilmoitus"] ?? "") === "onnistui"): ?>
+                <div class="alert alert-success">Kuva ilmoitettiin ylläpidon tarkistettavaksi.</div>
+            <?php elseif (($_GET["ilmoitus"] ?? "") === "epaonnistui"): ?>
+                <div class="alert alert-warning">Kuvaa ei voitu ilmoittaa. Se on ehkä jo ilmoitettu tai poistettu kartalta.</div>
             <?php endif; ?>
             <?php if (!empty($virhe)): ?>
                 <div class="alert alert-danger"><?= htmlspecialchars($virhe) ?></div>
@@ -234,6 +283,19 @@ if ($kayttaja) {
                     <ul class="kuvahaku-tulokset" id="kuvahaku-tulokset"></ul>
                     <input type="search" id="kuvahaku" placeholder="Hae kuvia (otsikko, kuvaus tai julkaisija)..." autocomplete="off">
                 </div>
+                <label class="kytkin fullscreen-nastat">
+                    <input type="checkbox" id="nastat-kytkin-fullscreen" checked>
+                    <span class="kytkin-raide"><span class="kytkin-pallo"></span></span>
+                    <span>Näytä nastat</span>
+                </label>
+                <div class="fullscreen-piirto">
+                    <?php if ($kayttaja): ?>
+                        <button type="button" class="btn btn-primary" id="fullscreen-piirto-nappi">Lisää kuva kartalle</button>
+                    <?php else: ?>
+                        <a class="btn btn-primary" href="kirjautuminen.php" style="text-decoration:none">Kirjaudu sisään</a>
+                    <?php endif; ?>
+                    <span id="fullscreen-piirto-ohje"></span>
+                </div>
             </div>
                 
             <!-- OMAT LÄHETETYT KUVAT -->
@@ -255,6 +317,8 @@ if ($kayttaja) {
                                     <div class="alert hylatty">✕ Hylätty</div>
                                 <?php elseif ($tila === "Peruutettu"): ?>
                                     <div class="alert peruutettu">⊘ Peruutettu</div>
+                                <?php elseif ($tila === "Ilmiannettu"): ?>
+                                    <div class="alert alert-warning">⚑ Ilmiannettu ylläpidon tarkistettavaksi</div>
                                 <?php else: ?>
                                     <div class="alert vastaanotettu">● Vastaanotettu</div>
                                 <?php endif; ?>
@@ -317,13 +381,21 @@ if ($kayttaja) {
                 <h3 id="katso-otsikko" style="margin: 0 0 8px;"></h3>
                 <p id="katso-kuvaus" style="margin: 0 0 12px; color: #444;"></p>
                 <ul class="tiedot">
-                    <li><b>Sijainti:</b> <span id="katso-sijainti"></span></li>
+                    <li><b>Sijainti:</b> <span id="katso-sijainti" role="button" tabindex="0" title="Klikkaa kopioidaksesi koordinaatit"></span></li>
                     <li><b>Julkaisija:</b> <span id="katso-julkaisija"></span></li>
                     <li><b>Julkaistu:</b> <span id="katso-aika"></span></li>
                 </ul>
                 <div class="napit">
                     <button type="button" class="btn btn-secondary" onclick="suljeModalit()">Sulje</button>
                 </div>
+                <?php if ($kayttaja): ?>
+                    <form id="ilmiannaKuvaForm" action="reporting.php" method="GET" style="display:none; margin-top: 12px;">
+                        <input type="hidden" name="kuva_id" id="ilmianna-kuva-id">
+                        <button type="submit" class="btn btn-danger">Ilmianna kuva</button>
+                    </form>
+                <?php else: ?>
+                    <a class="btn btn-danger" href="kirjautuminen.php" style="display:block; margin-top:12px; text-align:center; text-decoration:none;">Kirjaudu sisään ilmoittaaksesi kuvan</a>
+                <?php endif; ?>
             </div>
         </div>
                                 
@@ -347,16 +419,16 @@ if ($kayttaja) {
             // ==================================
                                 
             var map = L.map("map", {
-                center: [62, 25],
+                center: L.latLng(62, 25),
                 zoom: 3,
                 minZoom: 2,
                 maxZoom: 19,
-                maxBounds: [[-85, -180], [85, 180]],
+                maxBounds: [L.latLng(-85, -180), L.latLng(85, 180)],
                 maxBoundsViscosity: 1.0
             });
                                 
             var peruskartta = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
                 noWrap: true,
                 maxZoom: 19
             });
@@ -376,21 +448,70 @@ if ($kayttaja) {
             }).addTo(map);
                                 
             L.control.scale({ imperial: false }).addTo(map);
+
+            var KokoNaytonOhjain = L.Control.extend({
+                onAdd: function () {
+                    var laatikko = L.DomUtil.create("div", "leaflet-bar");
+                    var nappi = L.DomUtil.create("button", "fullscreen-nappi", laatikko);
+                    nappi.type = "button";
+                    nappi.id = "fullscreen-nappi";
+                    nappi.title = "Koko näyttö";
+                    nappi.setAttribute("aria-label", "Koko näyttö");
+                    nappi.innerHTML = "&#x26F6;";
+                    L.DomEvent.disableClickPropagation(laatikko);
+                    nappi.addEventListener("click", vaihdaKokoNaytto);
+                    return laatikko;
+                }
+            });
+            new KokoNaytonOhjain({ position: "bottomright" }).addTo(map);
+
+            var karttaKehys = document.getElementById("kartta-kehys");
+
+            function paivitaKokoNaytonOhjain() {
+                var nappi = document.getElementById("fullscreen-nappi");
+                if (!nappi) return;
+                var laajennettu = karttaKehys.classList.contains("kartan-laajennus");
+                nappi.innerHTML = laajennettu ? "&#x2715;" : "&#x26F6;";
+                nappi.title = laajennettu ? "Pienennä kartta" : "Laajenna kartta";
+                nappi.setAttribute("aria-label", nappi.title);
+                setTimeout(function () { map.invalidateSize(); }, 50);
+            }
+
+            function vaihdaKokoNaytto() {
+                karttaKehys.classList.toggle("kartan-laajennus");
+                paivitaKokoNaytonOhjain();
+            }
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && karttaKehys.classList.contains("kartan-laajennus")) {
+                    karttaKehys.classList.remove("kartan-laajennus");
+                    paivitaKokoNaytonOhjain();
+                }
+            });
                                 
             // ==================================
             // HYVÄKSYTYT KUVAT KARTALLA
             // ==================================
                                 
-            var kuvat = []; // { id, otsikko, kuvaus, bounds, marker, overlay }
+            var kuvat = []; // { id, otsikko, kuvaus, julkaisija_id, julkaisija, aika, bounds, marker, overlay }
                                 
-            // Nastat (kuvien merkit kartalla) voi kytkeä pois päältä. Valinta muistetaan selaimessa.
             var naytaNastat = true;
             try { naytaNastat = localStorage.getItem("naytaNastat") !== "0"; } catch (e) {}
-            document.getElementById("nastat-kytkin").checked = naytaNastat;
-            document.getElementById("nastat-kytkin").addEventListener("change", function () {
-                naytaNastat = this.checked;
-                try { localStorage.setItem("naytaNastat", naytaNastat ? "1" : "0"); } catch (e) {}
-                paivitaKuvat();
+            var nastatKytkimet = [
+                document.getElementById("nastat-kytkin"),
+                document.getElementById("nastat-kytkin-fullscreen")
+            ];
+            nastatKytkimet.forEach(function (kytkin) {
+                if (!kytkin) return;
+                kytkin.checked = naytaNastat;
+                kytkin.addEventListener("change", function () {
+                    naytaNastat = this.checked;
+                    nastatKytkimet.forEach(function (toinenKytkin) {
+                        if (toinenKytkin) toinenKytkin.checked = naytaNastat;
+                    });
+                    try { localStorage.setItem("naytaNastat", naytaNastat ? "1" : "0"); } catch (e) {}
+                    paivitaKuvat();
+                });
             });
                                 
             function lataaKuvat() {
@@ -405,11 +526,12 @@ if ($kayttaja) {
                                 id: Number(r.id),
                                 otsikko: r.otsikko,
                                 kuvaus: r.kuvaus || "",
+                                julkaisija_id: r.julkaisija_id ? Number(r.julkaisija_id) : null,
                                 julkaisija: r.julkaisija || "Tuntematon",
                                 aika: r.aika || "",
                                 bounds: L.latLngBounds(
-                                    [Number(r.s), Number(r.w)],
-                                    [Number(r.n), Number(r.e)]
+                                    L.latLng(Number(r.s), Number(r.w)),
+                                    L.latLng(Number(r.n), Number(r.e))
                                 ),
                                 overlay: null,
                                 marker: null
@@ -441,7 +563,6 @@ if ($kayttaja) {
                 laatikko.appendChild(nappi);
                 return laatikko;
             }
-                                
             function luoOverlay(k) {
                 // Kuvaa aletaan ladata vasta tässä vaiheessa
                 k.overlay = L.imageOverlay("kuva.php?id=" + k.id, k.bounds, {
@@ -468,11 +589,8 @@ if ($kayttaja) {
                         map.removeLayer(k.overlay);
                     }
                                 
-                    // Pieni tai kaukainen kuva näytetään nastana
-                    var sw = map.latLngToLayerPoint(k.bounds.getSouthWest());
-                    var ne = map.latLngToLayerPoint(k.bounds.getNorthEast());
-                    var pieni = Math.abs(ne.x - sw.x) < 40 || Math.abs(ne.y - sw.y) < 40;
-                    var nasta = naytaNastat && (!lahella || pieni);
+                    // Näytetään nastat kauempaa; tarpeeksi lähellä näkyvä kuva korvaa nastan.
+                    var nasta = naytaNastat && !lahella;
                                 
                     if (nasta && !map.hasLayer(k.marker)) k.marker.addTo(map);
                     if (!nasta && map.hasLayer(k.marker)) map.removeLayer(k.marker);
@@ -488,18 +606,74 @@ if ($kayttaja) {
                 map.setView(k.bounds.getCenter(), zoom);
                 document.getElementById("kartta-kehys").scrollIntoView({ behavior: "smooth", block: "center" });
             }
+
+            async function kopioiKoordinaatit() {
+                var sijaintiEl = document.getElementById("katso-sijainti");
+                var teksti = sijaintiEl.dataset.koordinaatit || "";
+                if (!teksti) return;
+
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(teksti);
+                    } else {
+                        var apukentta = document.createElement("textarea");
+                        apukentta.value = teksti;
+                        apukentta.style.position = "fixed";
+                        apukentta.style.opacity = "0";
+                        document.body.appendChild(apukentta);
+                        apukentta.select();
+                        document.execCommand("copy");
+                        apukentta.remove();
+                    }
+
+                    var alkuperainen = teksti;
+                    sijaintiEl.textContent = "Kopioitu!";
+                    setTimeout(function () {
+                        sijaintiEl.textContent = alkuperainen;
+                    }, 1200);
+                } catch (virhe) {
+                    console.error("Koordinaattien kopiointi epäonnistui:", virhe);
+                }
+            }
                                 
             function avaaKuva(k) {
                 document.getElementById("katso-kuva").src = "kuva.php?id=" + k.id;
                 document.getElementById("katso-otsikko").textContent = k.otsikko;
                 document.getElementById("katso-kuvaus").textContent = k.kuvaus;
                 var keskipiste = k.bounds.getCenter();
-                document.getElementById("katso-sijainti").textContent =
-                    keskipiste.lat.toFixed(5) + ", " + keskipiste.lng.toFixed(5);
-                document.getElementById("katso-julkaisija").textContent = k.julkaisija;
+                var koordinaatit = keskipiste.lat.toFixed(5) + ", " + keskipiste.lng.toFixed(5);
+                var sijaintiEl = document.getElementById("katso-sijainti");
+                sijaintiEl.textContent = koordinaatit;
+                sijaintiEl.dataset.koordinaatit = koordinaatit;
+
+                var julkaisijaEl = document.getElementById("katso-julkaisija");
+                julkaisijaEl.innerHTML = "";
+
+                if (k.julkaisija_id) {
+                    var linkki = document.createElement("a");
+                    linkki.href = "KayttajaProfiili.php?id=" + encodeURIComponent(k.julkaisija_id);
+                    linkki.textContent = k.julkaisija;
+                    julkaisijaEl.appendChild(linkki);
+                } else {
+                    julkaisijaEl.textContent = k.julkaisija;
+                }
+
                 document.getElementById("katso-aika").textContent = k.aika || "-";
+                var ilmiantoLomake = document.getElementById("ilmiannaKuvaForm");
+                if (ilmiantoLomake) {
+                    ilmiantoLomake.style.display = k.julkaisija_id === <?= $kayttaja ? (int)$kayttaja["User_ID"] : "null" ?> ? "none" : "block";
+                    document.getElementById("ilmianna-kuva-id").value = k.id;
+                }
                 document.getElementById("katsoModal").classList.add("auki");
             }
+
+            document.getElementById("katso-sijainti").addEventListener("click", kopioiKoordinaatit);
+            document.getElementById("katso-sijainti").addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    kopioiKoordinaatit();
+                }
+            });
                                 
             // ==================================
             // KUVAN LISÄÄMINEN: SUORAKULMION PIIRTO
@@ -545,13 +719,19 @@ if ($kayttaja) {
                                 
             function paivitaPiirtoOhje() {
                 var max = maxPikselit(map.getCenter().lat);
-                piirtoTila.textContent = "Vedä suorakulmio kartalle vapaaseen kohtaan. Suurin sallittu koko tällä zoomilla: noin " +
+                var ohje = "Vedä suorakulmio kartalle vapaaseen kohtaan. Suurin sallittu koko tällä zoomilla: noin " +
                     Math.floor(max.x) + " × " + Math.floor(max.y) + " px (" + muotoileM(MAX_LEVEYS_M) + " × " + muotoileM(MAX_KORKEUS_M) + ").";
+                piirtoTila.textContent = ohje;
+                var fullscreenOhje = document.getElementById("fullscreen-piirto-ohje");
+                if (fullscreenOhje) fullscreenOhje.textContent = ohje;
             }
                                 
             function piirtoPaalle() {
                 if (map.getZoom() < PIIRTO_MIN_ZOOM) {
-                    piirtoTila.textContent = "Zoomaa ensin lähemmäs (nyt taso " + map.getZoom() + ", vaaditaan vähintään " + PIIRTO_MIN_ZOOM + ").";
+                    var ohje = "Zoomaa ensin lähemmäs (nyt taso " + map.getZoom() + ", vaaditaan vähintään " + PIIRTO_MIN_ZOOM + ").";
+                    piirtoTila.textContent = ohje;
+                    var fullscreenOhje = document.getElementById("fullscreen-piirto-ohje");
+                    if (fullscreenOhje) fullscreenOhje.textContent = ohje;
                     return;
                 }
                 piirtotila = true;
@@ -560,6 +740,8 @@ if ($kayttaja) {
                 map.scrollWheelZoom.disable();
                 map.doubleClickZoom.disable();
                 piirtoNappi.textContent = "Peruuta piirto";
+                var fullscreenPiirtoNappi = document.getElementById("fullscreen-piirto-nappi");
+                if (fullscreenPiirtoNappi) fullscreenPiirtoNappi.textContent = "Peruuta piirto";
                 paivitaPiirtoOhje();
             }
                                 
@@ -573,8 +755,9 @@ if ($kayttaja) {
                 map.scrollWheelZoom.enable();
                 map.doubleClickZoom.enable();
                 piirtoNappi.textContent = "Lisää kuva kartalle";
+                var fullscreenPiirtoNappi = document.getElementById("fullscreen-piirto-nappi");
+                if (fullscreenPiirtoNappi) fullscreenPiirtoNappi.textContent = "Lisää kuva kartalle";
             }
-                                
             map.on("zoomend", function () {
                 if (!piirtotila) return;
                 if (map.getZoom() < PIIRTO_MIN_ZOOM) {
@@ -590,6 +773,19 @@ if ($kayttaja) {
             // Piirtonappi on vain kirjautuneilla käyttäjillä
             if (piirtoNappi) {
                 piirtoNappi.addEventListener("click", function () {
+                    if (piirtotila) {
+                        piirtoPois();
+                        piirtoTila.textContent = "";
+                    } else {
+                        piirtoTila.textContent = "";
+                        piirtoPaalle();
+                    }
+                });
+            }
+
+            var fullscreenPiirtoNappi = document.getElementById("fullscreen-piirto-nappi");
+            if (fullscreenPiirtoNappi) {
+                fullscreenPiirtoNappi.addEventListener("click", function () {
                     if (piirtotila) {
                         piirtoPois();
                         piirtoTila.textContent = "";
@@ -632,13 +828,6 @@ if ($kayttaja) {
                 var p2 = map.latLngToContainerPoint(rajat.getSouthEast());
                 var leveysPx = Math.abs(p2.x - p1.x);
                 var korkeusPx = Math.abs(p2.y - p1.y);
-                                
-                if (leveysPx < 35 || korkeusPx < 35) {
-                    if (suorakulmio) { map.removeLayer(suorakulmio); suorakulmio = null; }
-                    alku = null;
-                    piirtoTila.textContent = "Alue oli liian pieni. Vedä isompi suorakulmio.";
-                    return;
-                }
                                 
                 var leveysM = map.distance(rajat.getNorthWest(), rajat.getNorthEast());
                 var korkeusM = map.distance(rajat.getNorthWest(), rajat.getSouthWest());
@@ -721,9 +910,8 @@ if ($kayttaja) {
                 }
                                 
                 tulos.textContent = "Haetaan kaupunkia...";
-                                
                 try {
-                    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(hakusana);
+                    var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(hakusana);
                     var vastaus = await fetch(url);
                     if (!vastaus.ok) throw new Error("Hakupalvelu ei vastannut.");
                     var data = await vastaus.json();
