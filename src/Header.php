@@ -27,6 +27,9 @@ $onAdmin = on_admin();
           </li>
           <?php if ($onAdmin): ?> <!-- Näytetään vain adminille -->
             <li class="nav-item">
+              <a href="ReportAdmin.php" class="nav-link">Kuva Reportointien Tarkastus</a>
+            </li>
+            <li class="nav-item">
               <a href="KuvatAdmin.php" class="nav-link">Admin Kuva Tarkastus</a>
             </li>
             <li class="nav-item">
@@ -36,12 +39,25 @@ $onAdmin = on_admin();
         </ul>
         <!-- Oikean puolen linkit -->
         <ul class="navbar-nav ms-auto">
+          <li class="nav-item d-flex align-items-center me-sm-2 mb-2 mb-sm-0">
+            <form class="d-flex" action="KayttajaHaku.php" method="GET" role="search">
+              <input
+                class="form-control form-control-sm"
+                type="search"
+                name="q"
+                placeholder="Hae nimimerkillä"
+                aria-label="Hae käyttäjiä"
+                value="<?= htmlspecialchars(trim((string)($_GET["q"] ?? ""))) ?>"
+                maxlength="100"
+              >
+              <button class="btn btn-outline-light btn-sm ms-2" type="submit" aria-label="Hae">
+                <i class="bi bi-search"></i>
+              </button>
+            </form>
+          </li>
           <?php if ($onKirjautunut): ?> <!-- Näytetään vain kirjautuneille -->
             <li class="nav-item">
               <a href="Profiili.php" class="nav-link">Profiili (<?= htmlspecialchars($headerKayttaja["User_etunimi"]) ?>)</a>
-            </li>
-            <li class="nav-item">
-              <a href="vaihda_salasana.php" class="nav-link">Vaihda salasana</a>
             </li>
           <?php else: ?> <!-- Näytetään vain kirjautumattomille -->
             <li class="nav-item">
