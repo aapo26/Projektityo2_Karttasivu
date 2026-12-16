@@ -192,6 +192,64 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
 
+        .kartta-tyokalut {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .kytkin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+        }
+
+        .kytkin input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .kytkin-raide {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            background: #efefef;
+            border-radius: 13px;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .kytkin-pallo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border: 2px solid #efefef;
+            border-radius: 50%;
+            box-sizing: border-box;
+            transition: left 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .kytkin input:checked + .kytkin-raide .kytkin-pallo {
+            left: 20px;
+            background: #2bdda4;
+            border-color: #2bdda4;
+        }
+
+        .kytkin input:focus-visible + .kytkin-raide {
+            outline: 2px solid #1976d2;
+            outline-offset: 2px;
+        }
+
         .ruudukko {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -249,6 +307,11 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
         .tila-Vastaanotettu {
             background: #fff3cd;
             color: #664d03;
+        }
+
+        .tila-Ilmiannettu {
+            background: #f8d7da;
+            color: #842029;
         }
 
         .sivutus {
@@ -370,6 +433,14 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             >
         </div>
 
+        <div class="kartta-tyokalut">
+            <label class="kytkin">
+                <input type="checkbox" id="nastat-kytkin" checked>
+                <span class="kytkin-raide"><span class="kytkin-pallo"></span></span>
+                <span>Näytä nastat</span>
+            </label>
+        </div>
+
         <div class="ruudukko" id="ruudukko"></div>
 
         <div class="sivutus">
@@ -455,6 +526,23 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
         var laatikot = {};
         var overlayt = {};
         var merkit = {};
+        var naytaNastat = true;
+
+        try {
+            naytaNastat = localStorage.getItem("naytaNastat") !== "0";
+        } catch (e) {}
+
+        var nastatKytkin = document.getElementById("nastat-kytkin");
+        if (nastatKytkin) {
+            nastatKytkin.checked = naytaNastat;
+            nastatKytkin.addEventListener("change", function () {
+                naytaNastat = this.checked;
+                try {
+                    localStorage.setItem("naytaNastat", naytaNastat ? "1" : "0");
+                } catch (e) {}
+                paivitaKuvatKartalla();
+            });
+        }
 
         var kartta = L.map("kartta", {
             center: [62, 25],
@@ -526,9 +614,11 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             // Merkki sijoitetaan kuvan alueen keskipisteeseen.
             merkit[k.id] = L.marker(k.keskipiste, {
                 icon: merkkiKuvake,
-                interactive: false,
-                keyboard: false,
                 zIndexOffset: 1000
+            });
+
+            merkit[k.id].on("click", function () {
+                avaa(k);
             });
         });
 
@@ -580,11 +670,6 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
                         overlayt[k.id].addTo(kartta);
                     }
 
-                    // Lisää merkki overlayn päälle.
-                    if (merkit[k.id] && !kartta.hasLayer(merkit[k.id])) {
-                        merkit[k.id].addTo(kartta);
-                    }
-
                     // Piilotetaan rajaus, kun varsinainen kuva näkyy.
                     if (laatikot[k.id] && kartta.hasLayer(laatikot[k.id])) {
                         kartta.removeLayer(laatikot[k.id]);
@@ -592,10 +677,6 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 } else {
                     if (overlayt[k.id] && kartta.hasLayer(overlayt[k.id])) {
                         kartta.removeLayer(overlayt[k.id]);
-                    }
-
-                    if (merkit[k.id] && kartta.hasLayer(merkit[k.id])) {
-                        kartta.removeLayer(merkit[k.id]);
                     }
 
                     // Näytetään rajaus suorakulmiona kauempaa katsottaessa.
@@ -608,6 +689,16 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
                     ) {
                         kartta.removeLayer(laatikot[k.id]);
                     }
+                }
+
+                // Nastat näkyvät kauempaa, mutta poistuvat zoomattaessa tasolle 14 tai lähemmäs.
+                var nasta = naytaNastat && zoom < ZOOM_KUVAT && nakyvissa;
+                if (nasta) {
+                    if (merkit[k.id] && !kartta.hasLayer(merkit[k.id])) {
+                        merkit[k.id].addTo(kartta);
+                    }
+                } else if (merkit[k.id] && kartta.hasLayer(merkit[k.id])) {
+                    kartta.removeLayer(merkit[k.id]);
                 }
             });
         }
