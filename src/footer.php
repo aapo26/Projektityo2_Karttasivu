@@ -1,8 +1,25 @@
 
 <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <style>
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        footer.site-footer {
+            width: 100%;
+            margin-top: auto;
+        }
+    </style>
 </head>
-  <footer class="text-center text-lg-start text-white" style="background-color: #1c2331">
+  <footer class="site-footer text-center text-lg-start text-white" style="background-color: #1c2331">
         <!-- Sosiaalisen median sektio -->
           <section class="d-flex justify-content-between p-4" style="background-color: #6351ce">
             <!-- pysyy vasemmalla -->
