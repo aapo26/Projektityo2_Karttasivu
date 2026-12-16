@@ -24,7 +24,7 @@ div.ilmoitus.onnistui {
 }
 
 div.info.alert {
-    color: #6ddad1; /* Sininen */
+    color: #ffffff; /* Sininen */
     background-color: #34dbc5; /* Vaaleansininen */
     border: 1px solid #0a4e4b; /* Vaaleansininen */
     padding: 10px;
@@ -34,7 +34,33 @@ div.info.alert {
     width: 800px;
     text-align: center;
 }
+
+div.ilmoitus.deleted {
+    color: #ffffff; /* Sininen */
+    background-color: #960202; /* Vaaleansininen */
+    border: 1px solid #4e0f0a; /* Vaaleansininen */
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    max-width: 100%;
+    width: 800px;
+    text-align: center;
+}
 /*Notifications of errors and successes above*/
+
+div.reported {
+    background-color: #e74c3c; /* Punainen */
+    display: inline-block;
+    padding: 0.2em 0.5em;
+    border-radius: 4px;
+    font-size: 1em;
+    font-weight: bold;
+    color: white;
+    max-width: 100%;
+    width: 400px;
+    
+}
+
 
 /* Badges for user roles below*/
 span.inactive {
@@ -419,16 +445,6 @@ p.warning-text {
     min-height: inherit;
 }
 
-/*normally the logo sits in the absolute middle*/
-.site-navbar-logo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    margin: 0;
-}
-
 .site-navbar-logo img {
     display: block;
     border-radius: 8px;
@@ -437,12 +453,11 @@ p.warning-text {
     padding: 5px;
 }
 
-/*logo sits on the right side of the screen when the screenview gets smaller*/
-@media (max-width: 575.98px) { 
+/* Keep the logo opposite the toggler while the links are collapsed. */
+@media (max-width: 575.98px) {
     .site-navbar-logo {
-        right: 1rem;
-        left: auto;
-        transform: translateY(-50%);
+        margin-left: auto;
+        margin-right: 0;
     }
 }
-/* Navbar sized to fit the centered logo above*/
+/* Navbar sized to fit the logo above*/

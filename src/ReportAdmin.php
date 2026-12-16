@@ -98,15 +98,7 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 <body class="bg-light">
 
     <div class="container mt-4 mb-5">
-        <?php if (($_GET["paivitys"] ?? "") === "palautettu"): ?>
-            <div class="alert alert-success text-center">Kuva palautettiin kartalle.</div>
-        <?php elseif (($_GET["paivitys"] ?? "") === "poistettu"): ?>
-            <div class="alert alert-success text-center">Kuva poistettiin pysyvästi.</div>
-        <?php elseif (($_GET["paivitys"] ?? "") === "virhe"): ?>
-            <div class="alert alert-warning text-center">Ilmoitusta ei voitu käsitellä. Päivitä sivu ja yritä uudelleen.</div>
-        <?php endif; ?>
-        <div class="d-flex justify-content-between align-items-center mb-4">
-        </div>
+        
 
         <div class="container text-center my-5 py-5">
             <h1>Admin – Kuva Reportointien Tarkastus</h1>
@@ -116,6 +108,18 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
                 <a href="KayttajatAdmin.php">Siirry käyttäjien tarkastukseen →</a>
             </p>
         </div>
+
+        <?php if (($_GET["paivitys"] ?? "") === "palautettu"): ?>
+            <div class="ilmoitus onnistui fw-bold" style="max-width: 100%; width: auto;">Kuva palautettiin kartalle.</div>
+        <?php elseif (($_GET["paivitys"] ?? "") === "poistettu"): ?>
+            <div class="ilmoitus deleted fw-bold" style="max-width: 100%; width: auto;">Kuva poistettiin pysyvästi.</div>
+        <?php elseif (($_GET["paivitys"] ?? "") === "virhe"): ?>
+            <div class="ilmoitus virhe fw-bold" style="max-width: 100%; width: auto;">Ilmoitusta ei voitu käsitellä. Päivitä sivu ja yritä uudelleen.</div>
+        <?php endif; ?>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        </div>
+
+
 
         <?php if (empty($kuvat)): ?>
             <div class="alert alert-info text-center">Ei tarkistettavia kuva-ilmoituksia.</div>
@@ -147,7 +151,7 @@ $kuvat = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
                             <div class="card-footer bg-white border-top-0 pb-3">
                                 <!-- TILA -->
-                                <div class="alert alert-danger py-1 px-2 mb-2 text-center fw-bold">⚑ Ilmiannettu – tarkista</div>
+                                <div class="reported py-1 px-2 mb-2 text-center">⚑ Ilmiannettu – tarkista</div>
                                 <p class="small"><strong>Ilmoituksen syy:</strong><br><?= nl2br(htmlspecialchars($kuva["Kuva_ilmianto_syy"] ?? "", ENT_QUOTES, "UTF-8")) ?></p>
 
                                 <div class="d-grid gap-2">
